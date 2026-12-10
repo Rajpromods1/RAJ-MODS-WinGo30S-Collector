@@ -1,0 +1,1 @@
+# RAJ-MODS-WinGo30S-Collector
