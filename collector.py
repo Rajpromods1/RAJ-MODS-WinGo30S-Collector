@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """RAJ MODS WinGo 30S Lifetime Data Collector"""
 
@@ -25,10 +24,20 @@ MAX_PAGES = int(os.getenv("MAX_PAGES_PER_RUN", "100"))
 EMPTY_PAGE_STOP = int(os.getenv("EMPTY_PAGE_STOP", "3"))
 TIMEOUT = int(os.getenv("HTTP_TIMEOUT", "20"))
 
+# Browser-like headers: some lottery gateways reject bare GitHub Actions requests.
+# The Referer is the 91appt WinGo page used for this collector.
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; RAJ-MODS-DataCollector/1.0)",
-    "Accept": "application/json,text/plain,*/*",
+    "User-Agent": (
+        "Mozilla/5.0 (Linux; Android 12; Mobile) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Mobile Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-IN,en;q=0.9",
     "Cache-Control": "no-cache",
+    "Pragma": "no-cache",
+    "Referer": "https://91appt.com/",
+    "Origin": "https://91appt.com",
 }
 
 
@@ -124,6 +133,14 @@ def get_page(session, page_no):
         headers=HEADERS,
         timeout=TIMEOUT
     )
+
+    if response.status_code == 403:
+        body = (response.text or "")[:500].replace("\\n", " ")
+        raise RuntimeError(
+            "API blocked this GitHub Actions request (HTTP 403). "
+            "This is source-server access protection, not a GitHub workflow "
+            f"permission issue. Response preview: {body}"
+        )
 
     response.raise_for_status()
 
@@ -314,6 +331,9 @@ def main():
 
     except requests.RequestException as exc:
         print(f"Network/API error: {exc}", file=sys.stderr)
+        raise
+    except RuntimeError as exc:
+        print(f"Collector stopped: {exc}", file=sys.stderr)
         raise
 
     finally:
