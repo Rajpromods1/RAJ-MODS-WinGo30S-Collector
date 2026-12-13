@@ -14,7 +14,7 @@ import requests
 
 API_BASE = os.getenv(
     "WINGO_API_URL",
-    "https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json",
+    "https://sky-predictor-1012593186417.asia-southeast1.run.app/api/wingo-history-30s-1000",
 )
 
 DB_PATH = Path(os.getenv("DB_PATH", "data/wingo30s.sqlite3"))
